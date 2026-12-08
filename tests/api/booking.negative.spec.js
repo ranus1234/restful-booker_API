@@ -14,6 +14,18 @@ test.describe('Booking API error handling', () => {
     expect(response.status()).toBe(403);
   });
 
+  test('rejects PATCH without an authentication token', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const response = await bookingApi.partialUpdateBooking(
+      createdBookingId,
+      { firstname: 'Unauthorized' },
+    );
+
+    expect(response.status()).toBe(403);
+  });
+
   test('rejects DELETE without an authentication token', async ({
     bookingApi,
     createdBookingId,

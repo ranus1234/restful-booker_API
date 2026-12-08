@@ -25,6 +25,45 @@ test.describe('Booking CRUD API', () => {
     await expect(response.json()).resolves.toEqual(bookingPayload);
   });
 
+  test('lists booking IDs without filters', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const response = await bookingApi.getBookingIds();
+
+    expect(response.status()).toBe(200);
+    const bookings = await response.json();
+    expect(bookings).toContainEqual({ bookingid: createdBookingId });
+  });
+
+  test('filters booking IDs by first name', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const response = await bookingApi.getBookingIds({
+      firstname: bookingPayload.firstname,
+    });
+
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toContainEqual({
+      bookingid: createdBookingId,
+    });
+  });
+
+  test('filters booking IDs by last name', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const response = await bookingApi.getBookingIds({
+      lastname: bookingPayload.lastname,
+    });
+
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toContainEqual({
+      bookingid: createdBookingId,
+    });
+  });
+
   test('filters booking IDs by first and last name', async ({
     bookingApi,
     createdBookingId,
@@ -67,6 +106,13 @@ test.describe('Booking CRUD API', () => {
 
     expect(response.status()).toBe(200);
     await expect(response.json()).resolves.toMatchObject(partialBookingPayload);
+
+    const fetchedResponse = await bookingApi.getBooking(createdBookingId);
+    expect(fetchedResponse.status()).toBe(200);
+    await expect(fetchedResponse.json()).resolves.toEqual({
+      ...bookingPayload,
+      ...partialBookingPayload,
+    });
   });
 
   test('deletes a booking', async ({
