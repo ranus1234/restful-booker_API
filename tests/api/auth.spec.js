@@ -1,10 +1,11 @@
 import { test, expect } from '../../fixtures/index.js';
 import { ADMIN_CREDENTIALS } from '../../config/env.js';
+import { defect, expectKnownDefect } from '../support/knownDefect.js';
 
-// Known defects use test.fail(): the test asserts the CORRECT behaviour, so it
-// is reported as "expected failure" while the bug exists and turns red as soon
-// as the API is fixed (remove the test.fail line then). See README "Known defects".
-async function expectRejected(response) {
+const BAD_CREDS = defect('BUG-AUTH-01', 'returns 200 {"reason":"Bad credentials"} instead of 401');
+const NO_CREDS = defect('BUG-AUTH-02', 'missing credentials/body return 200 instead of 400');
+
+function expectRejected(response) {
   expect([400, 401]).toContain(response.status());
 }
 
@@ -18,56 +19,50 @@ test.describe('Authentication API', () => {
     expect(body.token.length).toBeGreaterThan(0);
   });
 
-  test('rejects a wrong username', async ({ authApi }) => {
-    test.fail(true, 'BUG-AUTH-01: API returns 200 {"reason":"Bad credentials"} instead of 401');
+  test('rejects a wrong username', BAD_CREDS, async ({ authApi }) => {
     const response = await authApi.createToken({
       username: 'invalid-user',
       password: ADMIN_CREDENTIALS.password,
     });
 
-    await expectRejected(response);
+    await expectKnownDefect('BUG-AUTH-01', () => expectRejected(response));
   });
 
-  test('rejects a wrong password', async ({ authApi }) => {
-    test.fail(true, 'BUG-AUTH-01: API returns 200 {"reason":"Bad credentials"} instead of 401');
+  test('rejects a wrong password', BAD_CREDS, async ({ authApi }) => {
     const response = await authApi.createToken({
       username: ADMIN_CREDENTIALS.username,
       password: 'invalid-password',
     });
 
-    await expectRejected(response);
+    await expectKnownDefect('BUG-AUTH-01', () => expectRejected(response));
   });
 
-  test('rejects an empty credentials object', async ({ authApi }) => {
-    test.fail(true, 'BUG-AUTH-02: missing credentials return 200 instead of 400');
+  test('rejects an empty credentials object', NO_CREDS, async ({ authApi }) => {
     const response = await authApi.createToken({});
 
-    await expectRejected(response);
+    await expectKnownDefect('BUG-AUTH-02', () => expectRejected(response));
   });
 
-  test('rejects a missing username', async ({ authApi }) => {
-    test.fail(true, 'BUG-AUTH-02: missing credentials return 200 instead of 400');
+  test('rejects a missing username', NO_CREDS, async ({ authApi }) => {
     const response = await authApi.createToken({
       password: ADMIN_CREDENTIALS.password,
     });
 
-    await expectRejected(response);
+    await expectKnownDefect('BUG-AUTH-02', () => expectRejected(response));
   });
 
-  test('rejects a missing password', async ({ authApi }) => {
-    test.fail(true, 'BUG-AUTH-02: missing credentials return 200 instead of 400');
+  test('rejects a missing password', NO_CREDS, async ({ authApi }) => {
     const response = await authApi.createToken({
       username: ADMIN_CREDENTIALS.username,
     });
 
-    await expectRejected(response);
+    await expectKnownDefect('BUG-AUTH-02', () => expectRejected(response));
   });
 
-  test('rejects a missing request body', async ({ authApi }) => {
-    test.fail(true, 'BUG-AUTH-02: missing body returns 200 instead of 400');
+  test('rejects a missing request body', NO_CREDS, async ({ authApi }) => {
     const response = await authApi.createToken();
 
-    await expectRejected(response);
+    await expectKnownDefect('BUG-AUTH-02', () => expectRejected(response));
   });
 
   test('never issues a token for bad credentials', async ({ authApi }) => {

@@ -42,9 +42,12 @@ tests/api/  specs - all assertions live here
 ## Known defects
 
 The API has bugs. Tests for them assert the **correct** behaviour and are marked
-with `test.fail(true, 'BUG-…')`. They show as *expected failures* while the bug
-exists, and **fail the build once the API is fixed**, which is the signal to
-remove the marker. The bug ID is shown in the HTML report.
+with `defect('BUG-…')` + `expectKnownDefect()` (see `tests/support/knownDefect.js`).
+They carry the `@known-defect` tag and a report annotation with the bug ID
+(`npx playwright test --grep @known-defect` runs only these). While the bug
+exists the test passes as a documented defect; once the API is fixed it **fails**,
+which is the signal to remove the marker. Only a failed *assertion* counts as the
+bug: network errors, timeouts and fixture failures still fail the test.
 
 | ID | Endpoint | Actual behaviour | Expected |
 | --- | --- | --- | --- |
@@ -61,7 +64,7 @@ remove the marker. The bug ID is shown in the HTML report.
 ## CI
 
 `.github/workflows/api-tests.yml` runs on push/PR to `main` and manually
-(`workflow_dispatch`): `npm ci` → `npm test` (2 retries on CI) → uploads the
+(`workflow_dispatch`): `npm ci` → `npm test` (1 retry on CI) → uploads the
 `playwright-report` artifact. Optionally set repo variable `BASE_URL` and
 secrets `ADMIN_USER` / `ADMIN_PASS`; unset values fall back to the defaults above.
 

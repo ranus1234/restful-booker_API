@@ -1,4 +1,5 @@
 import { test, expect } from '../../fixtures/index.js';
+import { defect, expectKnownDefect } from '../support/knownDefect.js';
 
 test.describe('Health API', () => {
   test('/ping is reachable', async ({ healthApi }) => {
@@ -7,10 +8,15 @@ test.describe('Health API', () => {
     expect(response.ok()).toBe(true);
   });
 
-  test('/ping returns 200 OK', async ({ healthApi }) => {
-    test.fail(true, 'BUG-GEN-01: /ping returns 201 Created instead of 200 OK');
-    const response = await healthApi.checkHealth();
+  test(
+    '/ping returns 200 OK',
+    defect('BUG-GEN-01', '/ping returns 201 Created instead of 200 OK'),
+    async ({ healthApi }) => {
+      const response = await healthApi.checkHealth();
 
-    expect(response.status()).toBe(200);
-  });
+      await expectKnownDefect('BUG-GEN-01', () => {
+        expect(response.status()).toBe(200);
+      });
+    },
+  );
 });
