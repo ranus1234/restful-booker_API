@@ -3,8 +3,8 @@ export class BookingApi {
     this.request = request;
   }
 
-  getBookingIds(params = {}) {
-    return this.request.get('/booking', { params });
+  getBookingIds(params = {}, headers = {}) {
+    return this.request.get('/booking', { params, headers });
   }
 
   getBooking(id) {

@@ -22,7 +22,19 @@ test.describe('Booking CRUD API', () => {
     const response = await bookingApi.getBooking(createdBookingId);
 
     expect(response.status()).toBe(200);
-    await expect(response.json()).resolves.toEqual(bookingPayload);
+    const body = await response.json();
+    expect(body).toEqual({
+      firstname: expect.any(String),
+      lastname: expect.any(String),
+      totalprice: expect.any(Number),
+      depositpaid: expect.any(Boolean),
+      bookingdates: {
+        checkin: expect.any(String),
+        checkout: expect.any(String),
+      },
+      additionalneeds: expect.any(String),
+    });
+    expect(body).toEqual(bookingPayload);
   });
 
   test('lists booking IDs without filters', async ({
@@ -33,6 +45,7 @@ test.describe('Booking CRUD API', () => {
 
     expect(response.status()).toBe(200);
     const bookings = await response.json();
+    expect(bookings.length).toBeGreaterThan(0);
     expect(bookings).toContainEqual({ bookingid: createdBookingId });
   });
 
@@ -76,6 +89,54 @@ test.describe('Booking CRUD API', () => {
     expect(response.status()).toBe(200);
     const bookings = await response.json();
     expect(bookings).toContainEqual({ bookingid: createdBookingId });
+  });
+
+  test('filters booking IDs by check-in date', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const checkinFilter = new Date(
+      `${bookingPayload.bookingdates.checkin}T00:00:00.000Z`,
+    );
+    checkinFilter.setUTCDate(checkinFilter.getUTCDate() - 1);
+
+    const response = await bookingApi.getBookingIds({
+      checkin: checkinFilter.toISOString().slice(0, 10),
+    });
+
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toContainEqual({
+      bookingid: createdBookingId,
+    });
+  });
+
+  test('filters booking IDs by check-out date', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const response = await bookingApi.getBookingIds({
+      checkout: bookingPayload.bookingdates.checkout,
+    });
+
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toContainEqual({
+      bookingid: createdBookingId,
+    });
+  });
+
+  test('returns JSON when XML is requested with the Accept header', async ({
+    bookingApi,
+    createdBookingId,
+  }) => {
+    const response = await bookingApi.getBookingIds({}, {
+      Accept: 'application/xml',
+    });
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    expect(await response.json()).toContainEqual({
+      bookingid: createdBookingId,
+    });
   });
 
   test('replaces a booking with PUT', async ({

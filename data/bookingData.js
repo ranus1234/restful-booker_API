@@ -42,6 +42,6 @@ export const partialBookingPayload = payloadFromEnv(
   'BOOKING_PATCH_PAYLOAD_JSON',
   {
     firstname: 'Jamie',
-    additionalneeds: 'Late checkout',
+    totalprice: 333,
   },
 );
