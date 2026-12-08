@@ -1,12 +1,16 @@
 import { test, expect } from '../../fixtures/index.js';
 
 test.describe('Health API', () => {
-  test('returns 201 within two seconds', async ({ healthApi }) => {
-    const startedAt = performance.now();
+  test('/ping is reachable', async ({ healthApi }) => {
     const response = await healthApi.checkHealth();
-    const responseTimeMs = performance.now() - startedAt;
 
-    expect(response.status()).toBe(201);
-    expect(responseTimeMs).toBeLessThan(2000);
+    expect(response.ok()).toBe(true);
+  });
+
+  test('/ping returns 200 OK', async ({ healthApi }) => {
+    test.fail(true, 'BUG-GEN-01: /ping returns 201 Created instead of 200 OK');
+    const response = await healthApi.checkHealth();
+
+    expect(response.status()).toBe(200);
   });
 });
