@@ -53,7 +53,7 @@ bug: network errors, timeouts and fixture failures still fail the test.
 | --- | --- | --- | --- |
 | BUG-AUTH-01 | `POST /auth` | Wrong username/password returns **200** `{"reason":"Bad credentials"}` | 401 |
 | BUG-AUTH-02 | `POST /auth` | Empty object, missing username, missing password, or no body also return **200** | 400 |
-| BUG-BOOK-01 | `POST /booking` | `{}` returns **500** Internal Server Error | 400 with validation message |
+| BUG-BOOK-01 | `POST /booking` | `{}` or an empty body returns **500** Internal Server Error | 400 with validation message |
 | BUG-BOOK-02 | `POST /booking` | No validation: `totalprice:"abc"` is stored as `null`, `checkin:"nope"` as `"0NaN-aN-aN"`, `depositpaid:"maybe"` as `true`, numeric `additionalneeds` accepted, checkout before checkin accepted, negative price accepted | 400 |
 | BUG-BOOK-03 | `PUT`/`DELETE /booking/:id` | Non-existent or already-deleted booking returns **405** | 404 |
 | BUG-BOOK-04 | `GET /booking?checkin=` | Filter is exclusive (`checkin > date`); docs say "greater than or equal". `checkout` is inclusive, so the two filters are inconsistent | `>=` |

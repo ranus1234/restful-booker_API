@@ -91,11 +91,32 @@ test.describe('Booking API error handling', () => {
     expect(response.status()).toBe(404);
   });
 
-  test('rejects a malformed booking payload', async ({ bookingApi }) => {
-    const response = await bookingApi.createBooking('{ invalid json');
+  // Buffers are sent byte-for-byte, so these really are invalid JSON on the wire.
+  const malformedBodies = {
+    'garbage text': '{ invalid json',
+    'truncated object': '{"firstname":"Jim"',
+    'trailing comma': '{"firstname":"Jim",}',
+  };
 
-    expect(response.status()).toBe(400);
-  });
+  for (const [name, rawBody] of Object.entries(malformedBodies)) {
+    test(`rejects malformed JSON (${name})`, async ({ bookingApi }) => {
+      const response = await bookingApi.createBooking(Buffer.from(rawBody));
+
+      expect(response.status()).toBe(400);
+    });
+  }
+
+  test(
+    'rejects a request with an empty body',
+    defect('BUG-BOOK-01', 'POST /booking with no body returns 500 instead of 400'),
+    async ({ bookingApi }) => {
+      const response = await bookingApi.createBooking(Buffer.alloc(0));
+
+      await expectKnownDefect('BUG-BOOK-01', () => {
+        expect(response.status()).toBe(400);
+      });
+    },
+  );
 
   test(
     'rejects a booking with missing required fields',
